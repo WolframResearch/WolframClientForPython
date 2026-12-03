@@ -98,6 +98,17 @@ class TestCase(TestCaseSettings):
         res = self.kernel_session.evaluate("1/0")
         self.assertEqual(res, WLFunction(WLSymbol(b"DirectedInfinity")))
 
+    def test_one_msg_logged_once(self):
+        # a message of its own: General::stop may follow a third Power::infy in the session.
+        self.kernel_session.evaluate('loggedOnce::msg = "Message logged once."')
+        for evaluate in (self.kernel_session.evaluate, self.kernel_session.evaluate_wxf):
+            with self.subTest(evaluate=evaluate.__name__):
+                with self.assertLogs("wolframclient", level=logging.WARNING) as logs:
+                    evaluate("Message[loggedOnce::msg]")
+                self.assertEqual(
+                    [record.getMessage() for record in logs.records], ["Message logged once."]
+                )
+
     def test_one_msg_wrap(self):
         res = self.kernel_session.evaluate_wrap("1/0")
         self.assertFalse(res.success)

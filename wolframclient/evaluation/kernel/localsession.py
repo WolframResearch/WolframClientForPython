@@ -261,7 +261,6 @@ class WolframLanguageSession(WolframEvaluator):
 
     def evaluate(self, expr, **kwargs):
         result = self.evaluate_wrap(expr, **kwargs)
-        self.log_message_from_result(result)
         return result.get()
 
     def evaluate_wxf(self, expr, **kwargs):
@@ -269,7 +268,6 @@ class WolframLanguageSession(WolframEvaluator):
 
         This method does not deserialize the Wolfram kernel input."""
         result = self.evaluate_wrap(expr, **kwargs)
-        self.log_message_from_result(result)
         return result.wxf
 
     def log_message_from_result(self, result):
