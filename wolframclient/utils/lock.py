@@ -1,23 +1,16 @@
 from __future__ import absolute_import, print_function, unicode_literals
 
-from wolframclient.utils.importutils import safe_import_string_and_call
+from threading import Lock as _Lock
 
-try:
-    _lock = safe_import_string_and_call("multiprocessing.Lock")
+# A thread lock is enough: it only guards in-process state (the lazy update of the
+# encoder dispatch table) against concurrent threads. multiprocessing.Lock is avoided:
+# it needs a named semaphore, which Jython and gVisor lack, and under the forkserver or
+# spawn start method (the defaults on Linux since Python 3.14 and on macOS) creating one
+# starts multiprocessing's resource tracker, a process that inherits sys.stderr and
+# lives as long as the interpreter.
 
-    def Lock():
-        return _lock
+_lock = _Lock()
 
-except (ImportError, OSError):
 
-    # JYTHON is raising an ImportError when running "import multiprocessing"
-    # GVisor is raising an OSError when running "multiprocessing.Lock()" because the feature is not implemented
-
-    import warnings
-    from contextlib import contextmanager
-
-    warnings.warn("Lock is not implemented in the current interpreter.", RuntimeWarning)
-
-    @contextmanager
-    def Lock():
-        yield
+def Lock():
+    return _lock
