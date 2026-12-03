@@ -1,7 +1,7 @@
 from __future__ import absolute_import, print_function, unicode_literals
 
 import logging
-from subprocess import PIPE
+from subprocess import DEVNULL, PIPE
 
 from wolframclient.evaluation.base import WolframAsyncEvaluator
 from wolframclient.evaluation.kernel.localsession import WolframLanguageSession
@@ -37,8 +37,8 @@ class WolframLanguageAsyncSession(WolframAsyncEvaluator, WolframLanguageSession)
         initfile=None,
         kernel_loglevel=logging.NOTSET,
         stdin=PIPE,
-        stdout=PIPE,
-        stderr=PIPE,
+        stdout=DEVNULL,
+        stderr=DEVNULL,
         inputform_string_evaluation=True,
         **kwargs,
     ):

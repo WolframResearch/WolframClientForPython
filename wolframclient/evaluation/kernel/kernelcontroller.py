@@ -4,7 +4,7 @@ import logging
 from concurrent import futures
 from itertools import count as _count
 from queue import Queue
-from subprocess import PIPE, Popen
+from subprocess import DEVNULL, PIPE, Popen
 from threading import Event, RLock, Thread
 
 from wolframclient.evaluation.kernel.zmqsocket import (
@@ -109,8 +109,8 @@ class WolframKernelController(Thread):
         consumer=None,
         kernel_loglevel=logging.NOTSET,
         stdin=PIPE,
-        stdout=PIPE,
-        stderr=PIPE,
+        stdout=DEVNULL,
+        stderr=DEVNULL,
         **kwargs,
     ):
         self.id = _thread_counter()
