@@ -85,6 +85,14 @@ class TestCase(TestCaseSettings):
         res = self.kernel_session.evaluate("Context[info]")
         self.assertEqual(res, "Global`")
 
+    def test_large_output_on_kernel_stdout_stderr(self):
+        # a kernel writing more than a pipe buffer to an unread pipe blocks forever.
+        future = self.kernel_session.evaluate_future(
+            'WriteString["stdout", StringRepeat["x", 100000]]; '
+            'WriteString["stderr", StringRepeat["x", 100000]]; 1+1'
+        )
+        self.assertEqual(future.result(timeout=10), 2)
+
     def test_malformed_expr(self):
         res = self.kernel_session.evaluate("Range[5")
         self.assertEqual(res, WLSymbol("$Failed"))

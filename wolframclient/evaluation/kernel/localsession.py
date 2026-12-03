@@ -2,7 +2,7 @@ from __future__ import absolute_import, print_function, unicode_literals
 
 import logging
 from concurrent import futures
-from subprocess import PIPE
+from subprocess import DEVNULL, PIPE
 
 from wolframclient.evaluation.base import WolframEvaluator
 from wolframclient.evaluation.kernel.kernelcontroller import WolframKernelController
@@ -81,7 +81,9 @@ class WolframLanguageSession(WolframEvaluator):
 
     The standard input, output and error file handles can be specified with `stdin`, `stdout` and `stderr` named
     parameters. Valid values are those accepted by :class:`subprocess.Popen` (e.g. :data:`sys.stdout`). Those parameters
-    should be handled with care as deadlocks can arise from misconfiguration.
+    should be handled with care as deadlocks can arise from misconfiguration: the kernel blocks when it writes to a
+    full pipe that nobody reads, so :data:`subprocess.PIPE` is only safe if the pipe is read. By default the kernel
+    standard output and error are discarded (:data:`subprocess.DEVNULL`).
 
     """
 
@@ -92,8 +94,8 @@ class WolframLanguageSession(WolframEvaluator):
         initfile=None,
         kernel_loglevel=logging.NOTSET,
         stdin=PIPE,
-        stdout=PIPE,
-        stderr=PIPE,
+        stdout=DEVNULL,
+        stderr=DEVNULL,
         inputform_string_evaluation=True,
         wxf_bytes_evaluation=True,
         controller_class=WolframKernelController,
